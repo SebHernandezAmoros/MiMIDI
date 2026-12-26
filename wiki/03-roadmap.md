@@ -134,6 +134,7 @@ Demo plugins:
 | Motion Synth Pack | Available |
 | AtariPunk Synth | Available |
 | SFXR Generator | Available |
+| Oscillator | Available |
 
 Backlog ideas:
 
@@ -142,7 +143,6 @@ Backlog ideas:
 | Wave Designer | Draw or shape custom waveforms |
 | Bitcrusher | Bit depth / sample-rate reduction |
 | Pattern Generator | Procedural MIDI patterns |
-| Oscillator | Standalone oscillator workspace |
 | Circuit Bending | Experimental sound mangling |
 | Cassette | Tape-style playback/visual workspace |
 | Sample Library | Reference sampled-instrument plugin |
