@@ -1,75 +1,67 @@
 # MiMIDI
 
-MiMIDI is a browser-based music laboratory for playing, recording, sequencing,
-editing, exporting and extending musical ideas. It is built around mathematical
-synthesis, MIDI-style event data, a timeline-based project model and a `.mimod`
-plugin system.
+A music laboratory that runs in the browser: play, record, sequence, edit and
+export musical ideas, and extend the app with `.mimod` plugins. Its synth core
+generates sound mathematically through the Web Audio API.
 
-The current primary product front is the web app. A parallel Expo prototype
-exists in `apps/mimidi-expo`, but it is frozen for now and is not the source of
-truth for product behavior.
+**Status: in development.** The web app is the current product. The interface is
+available in Spanish and English; the codebase and plugin API are in English.
 
-> The UI is bilingual: Spanish and English. The codebase and plugin API are in
-> English.
+**[Open the demo](https://sebhernandezamoros.github.io/MiMIDI/)** (it can run an
+earlier build than `main`)
+
+![Track timeline in the Edit view](.github/assets/edit.png)
+
+[Highlights](#highlights) ·
+[Capabilities](#current-capabilities) ·
+[Getting started](#getting-started) ·
+[Architecture](#architecture) ·
+[Plugins](#plugin-development) ·
+[Testing](#testing) ·
+[Documentation](#documentation)
 
 ---
 
-<!-- Screenshots -->
+## Highlights
+
+- **Mathematical synthesis.** Notes, pads and instruments are computed, not
+  played back from recordings. Samples live in a separate sampler capability.
+- **Modular architecture.** Domain rules, use cases, browser adapters and React
+  UI are separate layers, and a test suite enforces the boundaries.
+- **Plugin system.** `.mimod` files add instrument packs or full React
+  workspaces. Four demo plugins are included.
+- **Persistence.** Projects are stored in the browser and can be exported as
+  JSON or as a `.mimidi` bundle with sample data.
+- **Automated tests.** Unit and integration tests with Vitest, plus functional
+  browser tests with Puppeteer.
+
+---
+
+## Screenshots
 
 **Piano / Perform** - Play notes and chords, record takes, use arpeggiator mode,
 and switch instruments per track.
 
 ![Piano](.github/assets/piano.png)
 
----
-
-**Edit** - Timeline views for notes and tracks. Move clips, inspect lanes,
-adjust timing, and use undo/redo.
-
-![Edit](.github/assets/edit.png)
-
----
+<details>
+<summary>Plugin manager, AtariPunk Synth and SFXR Generator</summary>
 
 **Plugin manager** - Install, enable, disable and open `.mimod` plugins.
 
 ![Plugins](.github/assets/plugins.png)
-
----
 
 **AtariPunk Synth** - Plugin workspace with square-wave chip synthesis and clip
 recording.
 
 ![AtariPunk](.github/assets/ataripunk.png)
 
----
-
 **SFXR Generator** - Plugin workspace for procedural 8-bit sound effects with
 presets, mutation and WAV export.
 
 ![SFXR](.github/assets/sfxr.png)
 
----
-
-## What Is MiMIDI?
-
-MiMIDI is not just a piano screen. It is becoming a small DAW-like creative
-system with:
-
-- a mathematical synth core for notes, pads and instruments;
-- MIDI-style events for recording and editing;
-- project persistence and import/export;
-- track timelines for melodic, percussion, sampler and audio-clip material;
-- plugin workspaces and instrument packs;
-- functional browser tests for critical user flows.
-
-The guiding architecture is **Screaming Architecture**: folders and boundaries
-should speak about music, MIDI, audio, tracks, timeline, project, sampler and
-plugins before they speak about React.
-
-Samples now exist as an isolated product capability through the sampler and
-audio-clip tracks. The synth core remains mathematical; sample storage/playback
-is kept behind explicit models, repositories and use-cases instead of being
-mixed into UI components.
+</details>
 
 ---
 
@@ -105,7 +97,7 @@ mixed into UI components.
 - Instrument-pack plugins
 - React workspace plugins
 - Plugin clip storage and plugin audio/MIDI outputs
-- Demo plugins: Motion Synth Pack, AtariPunk Synth, SFXR Generator
+- Demo plugins: Motion Synth Pack, AtariPunk Synth, SFXR Generator, Oscillator
 
 ---
 
@@ -130,72 +122,11 @@ Open `http://localhost:5173`.
 
 ---
 
-## Verification Status
+## Architecture
 
-The repo currently uses both unit/integration tests and browser-level functional
-tests.
-
-```bash
-npm run test
-npm run test:functional
-npm run build
-```
-
-There is also an architecture boundary suite in `src/architecture.test.ts` that
-guards important refactor decisions, such as:
-
-- `engine/**` does not import React or `app/**`;
-- `domain/**` stays independent from UI/browser APIs;
-- `application/**` stays independent from React and direct browser APIs;
-- feature slices do not import the legacy `features/lab` composition;
-- current track kinds are registered across data handlers, lanes and schedulers.
-
----
-
-## Plugin Development
-
-### Build Demo Plugins
-
-```bash
-# Instrument pack
-npm run plugin:pack motion-synth-pack
-
-# React workspace plugins
-npm run plugin:build ataripunk
-npm run plugin:build sfxr
-```
-
-Output:
-
-```text
-public/demo-plugins/<plugin-id>/<plugin-id>.mimod
-```
-
-### Plugin Format
-
-A `.mimod` file is a ZIP with:
-
-```text
-my-plugin.mimod
-+-- manifest.json
-+-- index.js
-```
-
-`index.js` must be a self-contained ESM bundle. React workspace plugins use the
-host React runtime exposed through `globalThis.__MIMIDI_RUNTIME__`; they must not
-bundle their own copy of React.
-
-Full public type declarations live at:
-
-```text
-public/mimidi-plugin-sdk.d.ts
-```
-
-For the full guide, see [wiki/02-plugin-guide.md](wiki/02-plugin-guide.md).
-
----
-
-## Architecture Snapshot
+The guiding idea is **Screaming Architecture**: folders and boundaries speak
+about music, MIDI, audio, tracks, timeline, project, sampler and plugins before
+they speak about React.
 
 ```text
 src/
@@ -237,9 +168,12 @@ The refactor deliberately keeps compatibility facades where needed:
 - `engine/plugins/pluginModel.ts` keeps compatibility while pure contracts live
   in `domain/plugins` and React-specific contracts live in `plugin-host`.
 
----
+Sample storage and playback stay behind explicit models, repositories and
+use cases instead of being mixed into UI components.
 
-## Tech Stack
+An earlier Expo prototype is frozen and is not part of this repository.
+
+### Tech Stack
 
 | Area | Tool |
 |---|---|
@@ -255,11 +189,72 @@ The refactor deliberately keeps compatibility facades where needed:
 
 ---
 
+## Plugin Development
+
+### Build Demo Plugins
+
+```bash
+# Instrument pack
+npm run plugin:pack motion-synth-pack
+
+# React workspace plugins
+npm run plugin:build ataripunk
+npm run plugin:build sfxr
+npm run plugin:build oscillator
+```
+
+Output:
+
+```text
+public/demo-plugins/<plugin-id>/<plugin-id>.mimod
+```
+
+### Plugin Format
+
+A `.mimod` file is a ZIP with:
+
+```text
+my-plugin.mimod
++-- manifest.json
++-- index.js
+```
+
+`index.js` must be a self-contained ESM bundle. React workspace plugins use the
+host React runtime exposed through `globalThis.__MIMIDI_RUNTIME__`; they must not
+bundle their own copy of React.
+
+Full public type declarations live in
+[`public/mimidi-plugin-sdk.d.ts`](public/mimidi-plugin-sdk.d.ts). For the full
+guide, see [wiki/02-plugin-guide.md](wiki/02-plugin-guide.md).
+
+---
+
+## Testing
+
+```bash
+npm run test
+npm run test:functional
+npm run build
+```
+
+The architecture boundary suite in `src/architecture.test.ts` guards important
+refactor decisions, such as:
+
+- `engine/**` does not import React or `app/**`;
+- `domain/**` stays independent from UI/browser APIs;
+- `application/**` stays independent from React and direct browser APIs;
+- feature slices do not import the legacy `features/lab` composition;
+- current track kinds are registered across data handlers, lanes and schedulers.
+
+---
+
 ## Documentation
 
 | Path | Purpose |
 |---|---|
-| [wiki/](wiki/00-README.md) | Public-facing architecture, plugin guide and roadmap |
+| [wiki/01-architecture.md](wiki/01-architecture.md) | Architecture, refactor state and boundaries |
+| [wiki/02-plugin-guide.md](wiki/02-plugin-guide.md) | How to create `.mimod` plugins |
+| [wiki/03-roadmap.md](wiki/03-roadmap.md) | Product state and next priorities |
 
 ---
 
