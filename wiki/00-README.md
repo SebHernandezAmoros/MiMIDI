@@ -27,9 +27,9 @@ MiMIDI is a web music lab for:
 - exporting projects and WAV audio;
 - extending the app through plugins.
 
-The main product front is currently the web app. The Expo app in
-`apps/mimidi-expo` is a frozen prototype and is not the source of truth for
-current behavior.
+The main product front is currently the web app. An
+earlier Expo prototype is frozen; it is not part of this repository and is not the
+source of truth for current behavior.
 
 ---
 
